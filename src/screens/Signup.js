@@ -1,46 +1,22 @@
-import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { supabase } from "../../supabase";
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { supabase } from '../../supabase';
 
-export default function Signup({ navigation }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleSignup = async () => {
-    if (!email || !password) {
-      alert("Email and password are required");
-      return;
-    }
-
-    setLoading(true);
-
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
-
-    setLoading(false);
-
-    if (error) {
-      alert(error.message);
-    } else {
-      navigation.replace("Feed");
-    }
-  };
+export default function Login({ navigation }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Sign Up</Text>
+      <Text style={styles.title}>Login</Text>
 
       <TextInput
         style={styles.input}
         placeholder="Email"
         placeholderTextColor="#8899a6"
-        autoCapitalize="none"
-        keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
+        autoCapitalize="none"
       />
 
       <TextInput
@@ -54,16 +30,27 @@ export default function Signup({ navigation }) {
 
       <Pressable
         style={styles.button}
-        onPress={handleSignup}
-        disabled={loading}
+        onPress={async () => {
+          const { user, error } = await supabase.auth.signIn({
+            email,
+            password,
+          });
+
+          if (error) {
+            alert(error.message);
+            return;
+          }
+
+          if (user) {
+            navigation.replace('Feed');
+          }
+        }}
       >
-        <Text style={styles.buttonText}>
-          {loading ? "Creating account..." : "Create Account"}
-        </Text>
+        <Text style={styles.buttonText}>Login</Text>
       </Pressable>
 
-      <Pressable onPress={() => navigation.goBack()}>
-        <Text style={styles.link}>Already have an account? Login</Text>
+      <Pressable onPress={() => navigation.navigate('Signup')}>
+        <Text style={styles.link}>Don’t have an account? Sign up</Text>
       </Pressable>
     </View>
   );
@@ -72,39 +59,38 @@ export default function Signup({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
-    justifyContent: "center",
+    backgroundColor: '#000',
+    justifyContent: 'center',
     padding: 24,
   },
   title: {
-    color: "#fff",
+    color: '#fff',
     fontSize: 28,
-    textAlign: "center",
+    textAlign: 'center',
     marginBottom: 24,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   input: {
     borderWidth: 1,
-    borderColor: "#2f3336",
-    color: "#fff",
+    borderColor: '#2f3336',
+    color: '#fff',
     padding: 12,
     borderRadius: 8,
     marginBottom: 12,
   },
   button: {
-    backgroundColor: "#1da1f2",
+    backgroundColor: '#1da1f2',
     padding: 14,
     borderRadius: 999,
-    alignItems: "center",
-    marginTop: 8,
+    alignItems: 'center',
   },
   buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
+    color: '#fff',
+    fontWeight: 'bold',
   },
   link: {
-    color: "#1da1f2",
-    textAlign: "center",
+    color: '#1da1f2',
+    textAlign: 'center',
     marginTop: 16,
   },
 });
