@@ -48,7 +48,13 @@ export default function CreatePost({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000', padding: 24 },
+  container: {
+    flex: 1,
+    backgroundColor: '#000',
+    paddingTop: 80,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+  },
   title: { color: '#fff', fontSize: 24, marginBottom: 16 },
   input: {
     borderWidth: 1,

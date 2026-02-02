@@ -1,11 +1,12 @@
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { supabase } from '../../supabase';
 
 export default function Feed({ navigation }) {
   const [posts, setPosts] = useState([]);
 
-  useEffect(() => {
+  const loadPosts = async () => {
     const user = supabase.auth.user();
 
     if (!user) {
@@ -13,23 +14,38 @@ export default function Feed({ navigation }) {
       return;
     }
 
-    (async () => {
-      const { data, error } = await supabase
-        .from('posts')
-        .select('id, user_email, content, created_at')
-        .order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('posts')
+      .select('id, user_email, content, created_at')
+      .order('created_at', { ascending: false });
 
-      if (error) {
-        alert(error.message);
-      } else {
-        setPosts(data);
-      }
-    })();
-  }, []);
+    if (error) {
+      alert(error.message);
+    } else {
+      setPosts(data);
+    }
+  };
+
+  // 🔁 Runs EVERY time screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      loadPosts();
+    }, []),
+  );
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigation.replace('Login');
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Feed</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Feed</Text>
+        <Pressable onPress={handleLogout}>
+          <Text style={styles.logout}>Logout</Text>
+        </Pressable>
+      </View>
 
       <ScrollView>
         {posts.map(post => (
@@ -51,7 +67,18 @@ export default function Feed({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000', padding: 16 },
+  container: {
+    flex: 1,
+    backgroundColor: '#000',
+    paddingTop: 50,
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   title: { color: '#fff', fontSize: 24, marginBottom: 16 },
   post: {
     borderBottomWidth: 1,
@@ -70,6 +97,10 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  logout: {
+    color: '#1da1f2',
+    fontSize: 16,
   },
   plus: { color: '#fff', fontSize: 32 },
 });
