@@ -1,9 +1,9 @@
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { useState } from "react";
-import { supabase } from "../../supabase";
+import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { supabase } from '../../supabase';
 
 export default function CreatePost({ navigation }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState('');
 
   return (
     <View style={styles.container}>
@@ -21,21 +21,24 @@ export default function CreatePost({ navigation }) {
       <Pressable
         style={styles.button}
         onPress={async () => {
-          const { data } = await supabase.auth.getUser();
+          const user = supabase.auth.user();
 
-          if (!data.user) {
-            alert("You must be logged in");
+          if (!user) {
+            alert('You must be logged in');
             return;
           }
 
-          const { error } = await supabase.from("posts").insert({
+          const { error } = await supabase.from('posts').insert({
             content: text,
-            user_id: data.user.id,
-            user_email: data.user.email,
+            user_id: user.id,
+            user_email: user.email,
           });
 
-          if (error) alert(error.message);
-          else navigation.goBack();
+          if (error) {
+            alert(error.message);
+          } else {
+            navigation.goBack();
+          }
         }}
       >
         <Text style={styles.buttonText}>Post</Text>
@@ -45,22 +48,23 @@ export default function CreatePost({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#000", padding: 24 },
-  title: { color: "#fff", fontSize: 24, marginBottom: 16 },
+  container: { flex: 1, backgroundColor: '#000', padding: 24 },
+  title: { color: '#fff', fontSize: 24, marginBottom: 16 },
   input: {
     borderWidth: 1,
-    borderColor: "#2f3336",
-    color: "#fff",
+    borderColor: '#2f3336',
+    color: '#fff',
     padding: 12,
     borderRadius: 8,
     height: 120,
     marginBottom: 16,
+    textAlignVertical: 'top',
   },
   button: {
-    backgroundColor: "#1da1f2",
+    backgroundColor: '#1da1f2',
     padding: 14,
     borderRadius: 999,
-    alignItems: "center",
+    alignItems: 'center',
   },
-  buttonText: { color: "#fff", fontWeight: "bold" },
+  buttonText: { color: '#fff', fontWeight: 'bold' },
 });

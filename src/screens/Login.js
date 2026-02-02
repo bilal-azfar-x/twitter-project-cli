@@ -5,22 +5,33 @@ import { supabase } from '../../supabase';
 export default function Login({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    console.log('Login run');
+    if (!email || !password) {
+      alert('Please enter email and password');
+      return;
+    }
+
+    setLoading(true);
+
     const { user, error } = await supabase.auth.signIn({
       email,
       password,
     });
 
+    setLoading(false);
+
     if (error) {
-      console.log('Error login: ', error);
       alert(error.message);
       return;
     }
 
-    console.log('Logged in:', user);
-    navigation.replace('Feed');
+    if (user) {
+      navigation.replace('Feed');
+    } else {
+      alert('Login failed');
+    }
   };
 
   return (
@@ -33,6 +44,8 @@ export default function Login({ navigation }) {
         placeholderTextColor="#8899a6"
         value={email}
         onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
       />
 
       <TextInput
@@ -44,8 +57,14 @@ export default function Login({ navigation }) {
         onChangeText={setPassword}
       />
 
-      <Pressable style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Login</Text>
+      <Pressable
+        style={[styles.button, loading && { opacity: 0.6 }]}
+        onPress={handleLogin}
+        disabled={loading}
+      >
+        <Text style={styles.buttonText}>
+          {loading ? 'Logging in...' : 'Login'}
+        </Text>
       </Pressable>
 
       <Pressable onPress={() => navigation.navigate('Signup')}>
@@ -62,7 +81,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
   },
-  title: { color: '#fff', fontSize: 28, textAlign: 'center', marginBottom: 24 },
+  title: {
+    color: '#fff',
+    fontSize: 28,
+    textAlign: 'center',
+    marginBottom: 24,
+    fontWeight: 'bold',
+  },
   input: {
     borderWidth: 1,
     borderColor: '#2f3336',
@@ -76,7 +101,16 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 999,
     alignItems: 'center',
+    marginTop: 8,
   },
-  buttonText: { color: '#fff', fontWeight: 'bold' },
-  link: { color: '#1da1f2', textAlign: 'center', marginTop: 16 },
+  buttonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  link: {
+    color: '#1da1f2',
+    textAlign: 'center',
+    marginTop: 16,
+  },
 });
